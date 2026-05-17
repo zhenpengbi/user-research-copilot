@@ -1,0 +1,3200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能用研助手 · User Research Copilot</title>
+  <style>
+    /* ===== CSS Reset & Variables ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base:       #0d1117;
+      --bg-surface:    #161b22;
+      --bg-elevated:   #21262d;
+      --bg-hover:      #30363d;
+      --border:        #30363d;
+      --border-focus:  #58a6ff;
+      --text-primary:  #e6edf3;
+      --text-secondary:#8b949e;
+      --text-muted:    #484f58;
+      --accent:        #58a6ff;
+      --accent-glow:   rgba(88,166,255,0.15);
+      --success:       #3fb950;
+      --success-bg:    rgba(63,185,80,0.1);
+      --warning:       #d29922;
+      --warning-bg:    rgba(210,153,34,0.1);
+      --danger:        #f85149;
+      --danger-bg:     rgba(248,81,73,0.1);
+      --purple:        #bc8cff;
+      --purple-bg:     rgba(188,140,255,0.1);
+      --orange:        #ffa657;
+      --orange-bg:     rgba(255,166,87,0.1);
+      --radius-sm:     6px;
+      --radius-md:     10px;
+      --radius-lg:     16px;
+      --shadow-sm:     0 1px 3px rgba(0,0,0,.4);
+      --shadow-md:     0 4px 12px rgba(0,0,0,.5);
+      --shadow-lg:     0 8px 32px rgba(0,0,0,.6);
+      --transition:    0.2s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC',
+                   sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 3px; }
+
+    /* ===== Layout ===== */
+    .app-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ===== Header ===== */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 18px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg-base);
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #58a6ff 0%, #bc8cff 100%);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(88,166,255,0.3);
+    }
+
+    .logo-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.5px;
+    }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all var(--transition);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--bg-hover);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0d1117;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #79bfff;
+      box-shadow: 0 0 16px rgba(88,166,255,0.4);
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #0d1117;
+      font-weight: 600;
+    }
+    .btn-success:hover:not(:disabled) {
+      background: #56d364;
+      box-shadow: 0 0 16px rgba(63,185,80,0.4);
+    }
+
+    .btn-lg {
+      padding: 11px 24px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+    }
+
+    /* ===== Main Content ===== */
+    main { padding-top: 28px; }
+
+    /* ===== Step Pipeline ===== */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 28px;
+    }
+
+    .pipeline-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .step-badge {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: all var(--transition);
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .step-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+
+    .pipeline-step.active .step-badge {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 12px rgba(88,166,255,0.3);
+    }
+    .pipeline-step.active .step-label { color: var(--accent); }
+
+    .pipeline-step.done .step-badge {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .pipeline-step.done .step-label { color: var(--success); }
+
+    .pipeline-connector {
+      flex: 0 0 32px;
+      height: 2px;
+      background: var(--border);
+      margin: 0 4px;
+      border-radius: 1px;
+      transition: background var(--transition);
+    }
+    .pipeline-connector.done { background: var(--success); }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: border-color var(--transition);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-title .icon {
+      font-size: 16px;
+    }
+
+    /* ===== Upload Zone ===== */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .upload-zone.has-file {
+      border-style: solid;
+      border-color: var(--success);
+      background: var(--success-bg);
+      padding: 20px 24px;
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+
+    .upload-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .upload-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .upload-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .upload-formats {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .format-tag {
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .file-info-icon { font-size: 28px; }
+
+    .file-info-text .name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--success);
+    }
+
+    .file-info-text .meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ===== Settings Modal ===== */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000;
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .modal-overlay.open {
+      opacity: 1; pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(12px);
+      transition: transform var(--transition);
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: all var(--transition);
+    }
+    .modal-close:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* ===== Form Elements ===== */
+    .form-group { margin-bottom: 20px; }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color var(--transition);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(88,166,255,0.1);
+    }
+
+    .form-input::placeholder { color: var(--text-muted); }
+
+    .form-input[type="password"] { font-family: monospace; letter-spacing: 2px; }
+    .form-input[type="password"]::placeholder { font-family: inherit; letter-spacing: normal; }
+
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .form-hint a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .form-hint a:hover { text-decoration: underline; }
+
+    .input-with-toggle {
+      position: relative;
+    }
+    .input-with-toggle .form-input {
+      padding-right: 40px;
+    }
+    .toggle-visibility {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      transition: color var(--transition);
+    }
+    .toggle-visibility:hover { color: var(--text-primary); }
+
+    /* Provider Tabs */
+    .provider-tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 20px;
+    }
+
+    .provider-tab {
+      flex: 1;
+      padding: 7px 12px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .provider-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ===== Progress ===== */
+    .progress-block {
+      display: none;
+    }
+
+    .progress-block.visible { display: block; }
+
+    .progress-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+
+    .progress-item.running {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .progress-item.done {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .progress-item.error {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .progress-item-icon { font-size: 18px; flex-shrink: 0; }
+
+    .progress-item-body { flex: 1; min-width: 0; }
+
+    .progress-item-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .progress-item-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .progress-item-status { flex-shrink: 0; }
+
+    /* Spinner */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(88,166,255,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Results ===== */
+    .results-section { display: none; }
+    .results-section.visible { display: block; }
+
+    .result-tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .result-tab {
+      padding: 7px 14px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-panel { display: none; }
+    .result-panel.active { display: block; }
+
+    /* ===== Transcript ===== */
+    .transcript-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.8;
+      max-height: 320px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-primary);
+    }
+
+    .bilingual-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .bilingual-box { grid-template-columns: 1fr; }
+    }
+
+    .bilingual-col {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .bilingual-col-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bilingual-col-text {
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    /* ===== Analysis Cards ===== */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .analysis-grid { grid-template-columns: 1fr; }
+    }
+
+    .analysis-card {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid;
+    }
+
+    .analysis-card.pain {
+      background: var(--danger-bg);
+      border-color: rgba(248,81,73,0.3);
+    }
+    .analysis-card.need {
+      background: var(--purple-bg);
+      border-color: rgba(188,140,255,0.3);
+    }
+    .analysis-card.insight {
+      background: var(--orange-bg);
+      border-color: rgba(255,166,87,0.3);
+    }
+    .analysis-card.emotion {
+      background: var(--warning-bg);
+      border-color: rgba(210,153,34,0.3);
+    }
+
+    .analysis-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .analysis-card.pain .analysis-card-title { color: var(--danger); }
+    .analysis-card.need .analysis-card-title { color: var(--purple); }
+    .analysis-card.insight .analysis-card-title { color: var(--orange); }
+    .analysis-card.emotion .analysis-card-title { color: var(--warning); }
+
+    .analysis-card ul {
+      padding-left: 16px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .analysis-card ul li {
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .emotion-score {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .emotion-meter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .emotion-meter .label {
+      width: 60px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .emotion-meter .bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--bg-hover);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .emotion-meter .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.8s ease;
+    }
+
+    .emotion-meter .bar-fill.positive { background: var(--success); }
+    .emotion-meter .bar-fill.negative { background: var(--danger); }
+    .emotion-meter .bar-fill.neutral  { background: var(--text-muted); }
+
+    .emotion-meter .val {
+      width: 32px;
+      text-align: right;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Markdown Output ===== */
+    .markdown-output {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.8;
+      max-height: 480px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+      color: var(--text-secondary);
+    }
+
+    /* ===== Toast ===== */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 2000;
+    }
+
+    .toast {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+      max-width: 320px;
+    }
+
+    .toast.success { border-color: var(--success); }
+    .toast.error   { border-color: var(--danger); }
+    .toast.info    { border-color: var(--accent); }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to   { transform: translateX(0);   opacity: 1; }
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(100%); }
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; display: block; }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    /* ===== Alert ===== */
+    .alert {
+      display: flex;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+    .alert.warning {
+      background: var(--warning-bg);
+      border-color: rgba(210,153,34,0.4);
+      color: var(--warning);
+    }
+    .alert.info {
+      background: var(--accent-glow);
+      border-color: rgba(88,166,255,0.3);
+      color: var(--accent);
+    }
+
+    /* ===== Divider ===== */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* ===== Streaming cursor ===== */
+    .streaming-cursor::after {
+      content: '▋';
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ===== Badge ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-blue  { background: var(--accent-glow);  color: var(--accent);   border: 1px solid rgba(88,166,255,0.3);  }
+    .badge-green { background: var(--success-bg);   color: var(--success);  border: 1px solid rgba(63,185,80,0.3);   }
+    .badge-red   { background: var(--danger-bg);    color: var(--danger);   border: 1px solid rgba(248,81,73,0.3);   }
+    .badge-gray  { background: var(--bg-elevated);  color: var(--text-muted); border: 1px solid var(--border);       }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 480px) {
+      .pipeline { flex-wrap: wrap; gap: 8px; }
+      .pipeline-connector { display: none; }
+      header { padding: 14px 0; }
+      .logo-text p { display: none; }
+    }
+
+    /* ===== Mode Tabs ===== */
+    .mode-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: #0d1117;
+      font-weight: 600;
+    }
+
+    /* ===== Mode Panels ===== */
+    .mode-panel {
+      display: none;
+    }
+
+    .mode-panel.active {
+      display: block;
+    }
+
+    /* ===== Live Interview Styles ===== */
+    .live-lang-config {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .live-lang-config {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .timer-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .timer-icon {
+      font-size: 28px;
+    }
+
+    .timer-value {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 4px;
+    }
+
+    .timer-value.recording {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .live-controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .audio-visualizer {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .audio-visualizer canvas {
+      width: 100%;
+      height: 60px;
+      display: block;
+    }
+
+    /* Live Bilingual Display */
+    .live-bilingual-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .live-bilingual-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .live-bilingual-col {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .live-bilingual-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-hover);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .live-bilingual-col-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-bilingual-col-lang {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+    }
+
+    .live-bilingual-col-content {
+      padding: 16px;
+      min-height: 200px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .live-empty-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 150px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Live Transcript Segments */
+    .live-segment {
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .live-segment:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .live-segment-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .live-segment-time {
+      font-family: 'SF Mono', monospace;
+      padding: 2px 6px;
+      background: var(--bg-hover);
+      border-radius: 4px;
+    }
+
+    .live-segment-status {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .live-segment-text {
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .live-segment-text.translating {
+      opacity: 0.7;
+    }
+
+    .live-segment-text.translated {
+      opacity: 1;
+    }
+
+    /* Typewriter Effect */
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink-cursor 1s step-end infinite;
+    }
+
+    @keyframes blink-cursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Recording Status Badge */
+    .badge-recording {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(248,81,73,0.3);
+      animation: pulse-badge 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-badge {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Waveform Animation */
+    .waveform-bar {
+      display: inline-block;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin: 0 1px;
+      animation: wave 0.5s ease-in-out infinite;
+    }
+
+    @keyframes wave {
+      0%, 100% { height: 10%; }
+      50% { height: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <!-- ===== Header ===== -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎙️</div>
+      <div class="logo-text">
+        <h1>智能用研助手</h1>
+        <p>USER RESEARCH COPILOT</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="resetAll()" id="resetBtn" style="display:none">
+        <span>↺</span> 重新开始
+      </button>
+      <button class="btn btn-ghost" onclick="openSettings()">
+        <span>⚙️</span> API 配置
+      </button>
+    </div>
+  </header>
+
+  <!-- Mode Tabs -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('upload')" id="mode-tab-upload">
+      <span>🎵</span> 录音分析
+    </button>
+    <button class="mode-tab" onclick="switchMode('live')" id="mode-tab-live">
+      <span>🎙️</span> 实时访谈
+    </button>
+  </div>
+
+  <!-- ===== Main ===== -->
+  <main>
+    <!-- Mode: Upload Analysis -->
+    <div id="mode-upload" class="mode-panel active">
+    <!-- Step Pipeline -->
+    <div class="pipeline">
+      <div class="pipeline-step active" id="step1">
+        <div class="step-badge">1</div>
+        <div class="step-label">上传录音</div>
+      </div>
+      <div class="pipeline-connector" id="conn1"></div>
+      <div class="pipeline-step" id="step2">
+        <div class="step-badge">2</div>
+        <div class="step-label">语音转写</div>
+      </div>
+      <div class="pipeline-connector" id="conn2"></div>
+      <div class="pipeline-step" id="step3">
+        <div class="step-badge">3</div>
+        <div class="step-label">双语对照</div>
+      </div>
+      <div class="pipeline-connector" id="conn3"></div>
+      <div class="pipeline-step" id="step4">
+        <div class="step-badge">4</div>
+        <div class="step-label">智能分析</div>
+      </div>
+      <div class="pipeline-connector" id="conn4"></div>
+      <div class="pipeline-step" id="step5">
+        <div class="step-badge">5</div>
+        <div class="step-label">输出笔记</div>
+      </div>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card" id="uploadCard">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="icon">🎵</span>
+          上传访谈录音
+        </div>
+        <span class="badge badge-gray" id="fileSizeBadge" style="display:none"></span>
+      </div>
+
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept="audio/*,video/webm" />
+        <span class="upload-icon" id="uploadIcon">🎙️</span>
+        <div class="upload-title" id="uploadTitle">点击或拖拽上传音频文件</div>
+        <div class="upload-subtitle" id="uploadSubtitle">支持 MP3、WAV、M4A、FLAC、WebM 等格式</div>
+        <div class="upload-formats" id="uploadFormats">
+          <span class="format-tag">.mp3</span>
+          <span class="format-tag">.wav</span>
+          <span class="format-tag">.m4a</span>
+          <span class="format-tag">.flac</span>
+          <span class="format-tag">.webm</span>
+          <span class="format-tag">.ogg</span>
+        </div>
+      </div>
+
+      <!-- Language & Mode Config -->
+      <div id="langConfig" style="display:none; margin-top: 16px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label class="form-label">原始语言</label>
+            <select class="form-select" id="srcLang">
+              <option value="auto">自动检测</option>
+              <option value="en">英语</option>
+              <option value="zh">中文</option>
+              <option value="ja">日语</option>
+              <option value="ko">韩语</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">分析深度</label>
+            <select class="form-select" id="analysisDepth">
+              <option value="standard">标准分析</option>
+              <option value="deep">深度分析</option>
+              <option value="quick">快速摘要</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary btn-lg" id="startBtn" disabled onclick="startAnalysis()">
+          <span>▶</span> 开始分析
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="card progress-block" id="progressCard">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="icon">⚡</span>
+          处理进度
+        </div>
+        <span class="badge badge-blue" id="progressBadge">处理中</span>
+      </div>
+      <div id="progressItems">
+        <div class="progress-item" id="prog-transcribe">
+          <div class="progress-item-icon">📝</div>
+          <div class="progress-item-body">
+            <div class="progress-item-title">语音转写</div>
+            <div class="progress-item-desc" id="prog-transcribe-desc">等待开始…</div>
+          </div>
+          <div class="progress-item-status" id="prog-transcribe-status">
+            <span style="color:var(--text-muted); font-size:18px;">○</span>
+          </div>
+        </div>
+        <div class="progress-item" id="prog-bilingual">
+          <div class="progress-item-icon">🌐</div>
+          <div class="progress-item-body">
+            <div class="progress-item-title">生成双语对照</div>
+            <div class="progress-item-desc" id="prog-bilingual-desc">等待上一步完成…</div>
+          </div>
+          <div class="progress-item-status" id="prog-bilingual-status">
+            <span style="color:var(--text-muted); font-size:18px;">○</span>
+          </div>
+        </div>
+        <div class="progress-item" id="prog-analyze">
+          <div class="progress-item-icon">🔍</div>
+          <div class="progress-item-body">
+            <div class="progress-item-title">智能分析</div>
+            <div class="progress-item-desc" id="prog-analyze-desc">等待上一步完成…</div>
+          </div>
+          <div class="progress-item-status" id="prog-analyze-status">
+            <span style="color:var(--text-muted); font-size:18px;">○</span>
+          </div>
+        </div>
+        <div class="progress-item" id="prog-report">
+          <div class="progress-item-icon">📋</div>
+          <div class="progress-item-body">
+            <div class="progress-item-title">生成调研笔记</div>
+            <div class="progress-item-desc" id="prog-report-desc">等待上一步完成…</div>
+          </div>
+          <div class="progress-item-status" id="prog-report-status">
+            <span style="color:var(--text-muted); font-size:18px;">○</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section" id="resultsSection">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">📊</span>
+            分析结果
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost" onclick="copyMarkdown()">
+              <span>📋</span> 复制笔记
+            </button>
+            <button class="btn btn-ghost" onclick="downloadMarkdown()">
+              <span>⬇️</span> 下载 .md
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="result-tabs">
+          <button class="result-tab active" onclick="switchTab('transcript')" id="tab-transcript">
+            <span>📝</span> 原文转写
+          </button>
+          <button class="result-tab" onclick="switchTab('bilingual')" id="tab-bilingual">
+            <span>🌐</span> 双语对照
+          </button>
+          <button class="result-tab" onclick="switchTab('analysis')" id="tab-analysis">
+            <span>🔍</span> 洞察分析
+          </button>
+          <button class="result-tab" onclick="switchTab('markdown')" id="tab-markdown">
+            <span>📋</span> 完整笔记
+          </button>
+        </div>
+
+        <!-- Panel: Transcript -->
+        <div class="result-panel active" id="panel-transcript">
+          <div class="transcript-box" id="transcriptText"></div>
+        </div>
+
+        <!-- Panel: Bilingual -->
+        <div class="result-panel" id="panel-bilingual">
+          <div class="bilingual-box">
+            <div class="bilingual-col">
+              <div class="bilingual-col-label">🇺🇸 原文</div>
+              <div class="bilingual-col-text" id="bilingualOriginal"></div>
+            </div>
+            <div class="bilingual-col">
+              <div class="bilingual-col-label">🇨🇳 中文翻译</div>
+              <div class="bilingual-col-text" id="bilingualChinese"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Analysis -->
+        <div class="result-panel" id="panel-analysis">
+          <div class="analysis-grid">
+            <div class="analysis-card pain">
+              <div class="analysis-card-title">😣 用户痛点</div>
+              <ul id="painPoints"></ul>
+            </div>
+            <div class="analysis-card need">
+              <div class="analysis-card-title">💡 核心需求</div>
+              <ul id="coreNeeds"></ul>
+            </div>
+          </div>
+          <div class="analysis-grid">
+            <div class="analysis-card insight">
+              <div class="analysis-card-title">🔍 关键洞察</div>
+              <ul id="keyInsights"></ul>
+            </div>
+            <div class="analysis-card emotion">
+              <div class="analysis-card-title">💬 情感倾向</div>
+              <div class="emotion-score" id="emotionScore"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Markdown -->
+        <div class="result-panel" id="panel-markdown">
+          <div class="markdown-output" id="markdownOutput"></div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <!-- Mode: Live Interview -->
+    <div id="mode-live" class="mode-panel">
+      <!-- Live Interview Control Card -->
+      <div class="card" id="liveControlCard">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">🎙️</span>
+            实时访谈转录
+          </div>
+          <span class="badge badge-gray" id="recordingStatus" style="display:none">● 录音中</span>
+        </div>
+
+        <!-- Language Selection -->
+        <div class="live-lang-config">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">源语言</label>
+            <select class="form-select" id="liveSrcLang">
+              <option value="auto">自动检测</option>
+              <option value="en" selected>英语</option>
+              <option value="zh">中文</option>
+              <option value="ja">日语</option>
+              <option value="ko">韩语</option>
+              <option value="es">西班牙语</option>
+              <option value="fr">法语</option>
+              <option value="de">德语</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">目标语言</label>
+            <select class="form-select" id="liveTargetLang">
+              <option value="zh" selected>中文</option>
+              <option value="en">英语</option>
+              <option value="ja">日语</option>
+              <option value="ko">韩语</option>
+              <option value="es">西班牙语</option>
+              <option value="fr">法语</option>
+              <option value="de">德语</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">分析模型</label>
+            <select class="form-select" id="liveAnalysisDepth">
+              <option value="standard" selected>标准分析</option>
+              <option value="deep">深度分析</option>
+              <option value="quick">快速摘要</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="timer-display" id="timerDisplay" style="display:none;">
+          <span class="timer-icon">⏱️</span>
+          <span class="timer-value" id="timerValue">00:00</span>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="live-controls">
+          <button class="btn btn-success btn-lg" id="startLiveBtn" onclick="startLiveInterview()">
+            <span>●</span> 开始访谈
+          </button>
+          <button class="btn btn-danger btn-lg" id="stopLiveBtn" style="display:none;" onclick="stopLiveInterview()">
+            <span>■</span> 结束访谈
+          </button>
+        </div>
+
+        <!-- Audio Visualizer -->
+        <div class="audio-visualizer" id="audioVisualizer" style="display:none;">
+          <canvas id="visualizerCanvas" width="600" height="60"></canvas>
+        </div>
+      </div>
+
+      <!-- Live Transcription Area -->
+      <div class="card" id="liveTranscriptCard" style="display:none;">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">📝</span>
+            实时转录
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge badge-blue" id="segmentBadge">0 段音频</span>
+            <span class="badge badge-gray" id="processingBadge" style="display:none;">处理中...</span>
+          </div>
+        </div>
+
+        <!-- Bilingual Display -->
+        <div class="live-bilingual-box">
+          <div class="live-bilingual-col">
+            <div class="live-bilingual-col-header">
+              <span class="live-bilingual-col-label">🌐 原文</span>
+              <span class="live-bilingual-col-lang" id="originalLangLabel">English</span>
+            </div>
+            <div class="live-bilingual-col-content" id="liveOriginalContent">
+              <div class="live-empty-state">等待开始录音...</div>
+            </div>
+          </div>
+          <div class="live-bilingual-col">
+            <div class="live-bilingual-col-header">
+              <span class="live-bilingual-col-label">🇨🇳 翻译</span>
+              <span class="live-bilingual-col-lang" id="translationLangLabel">中文</span>
+            </div>
+            <div class="live-bilingual-col-content" id="liveTranslationContent">
+              <div class="live-empty-state">翻译将在此显示...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Results Section -->
+      <div class="results-section" id="liveResultsSection">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon">📊</span>
+              访谈分析结果
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-ghost" onclick="copyLiveMarkdown()">
+                <span>📋</span> 复制笔记
+              </button>
+              <button class="btn btn-ghost" onclick="downloadLiveMarkdown()">
+                <span>⬇️</span> 下载 .md
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="result-tabs">
+            <button class="result-tab active" onclick="switchLiveTab('analysis')" id="live-tab-analysis">
+              <span>🔍</span> 洞察分析
+            </button>
+            <button class="result-tab" onclick="switchLiveTab('fulltext')" id="live-tab-fulltext">
+              <span>📝</span> 完整转录
+            </button>
+            <button class="result-tab" onclick="switchLiveTab('markdown')" id="live-tab-markdown">
+              <span>📋</span> 完整笔记
+            </button>
+          </div>
+
+          <!-- Panel: Analysis -->
+          <div class="result-panel active" id="live-panel-analysis">
+            <div class="analysis-grid">
+              <div class="analysis-card pain">
+                <div class="analysis-card-title">😣 用户痛点</div>
+                <ul id="livePainPoints"></ul>
+              </div>
+              <div class="analysis-card need">
+                <div class="analysis-card-title">💡 核心需求</div>
+                <ul id="liveCoreNeeds"></ul>
+              </div>
+            </div>
+            <div class="analysis-grid">
+              <div class="analysis-card insight">
+                <div class="analysis-card-title">🔍 关键洞察</div>
+                <ul id="liveKeyInsights"></ul>
+              </div>
+              <div class="analysis-card emotion">
+                <div class="analysis-card-title">💬 情感倾向</div>
+                <div class="emotion-score" id="liveEmotionScore"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: Full Text -->
+          <div class="result-panel" id="live-panel-fulltext">
+            <div class="transcript-box" id="liveFullTranscript"></div>
+          </div>
+
+          <!-- Panel: Markdown -->
+          <div class="result-panel" id="live-panel-markdown">
+            <div class="markdown-output" id="liveMarkdownOutput"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== Settings Modal ===== -->
+<div class="modal-overlay" id="settingsModal" onclick="closeSettingsOnBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ API 配置</div>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+
+    <div class="alert info">
+      💡 API Key 仅存储在您浏览器的 localStorage 中，不会上传至任何服务器。
+    </div>
+
+    <!-- Provider Selector -->
+    <div class="provider-tabs">
+      <button class="provider-tab active" id="tab-openrouter" onclick="switchProvider('openrouter')">
+        🌐 OpenRouter
+      </button>
+      <button class="provider-tab" id="tab-siliconflow" onclick="switchProvider('siliconflow')">
+        ⚡ 硅基流动
+      </button>
+    </div>
+
+    <!-- OpenRouter Config -->
+    <div id="config-openrouter">
+      <div class="form-group">
+        <label class="form-label">API Key</label>
+        <div class="input-with-toggle">
+          <input type="password" class="form-input" id="or-apikey" placeholder="sk-or-v1-..." />
+          <button class="toggle-visibility" onclick="togglePasswordVis('or-apikey', this)">👁️</button>
+        </div>
+        <div class="form-hint">
+          获取 API Key：<a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">转写模型（Whisper）</label>
+        <input type="text" class="form-input" id="or-whisper-model"
+               placeholder="openai/whisper-large-v3" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">分析模型（LLM）</label>
+        <input type="text" class="form-input" id="or-llm-model"
+               placeholder="openai/gpt-4o-mini" />
+        <div class="form-hint">推荐：openai/gpt-4o-mini · anthropic/claude-3-haiku</div>
+      </div>
+    </div>
+
+    <!-- SiliconFlow Config -->
+    <div id="config-siliconflow" style="display:none">
+      <div class="form-group">
+        <label class="form-label">API Key</label>
+        <div class="input-with-toggle">
+          <input type="password" class="form-input" id="sf-apikey" placeholder="sk-..." />
+          <button class="toggle-visibility" onclick="togglePasswordVis('sf-apikey', this)">👁️</button>
+        </div>
+        <div class="form-hint">
+          获取 API Key：<a href="https://cloud.siliconflow.cn/account/ak" target="_blank">cloud.siliconflow.cn</a>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">转写模型（ASR）</label>
+        <input type="text" class="form-input" id="sf-whisper-model"
+               placeholder="FunAudioLLM/SenseVoiceSmall" />
+        <div class="form-hint">硅基流动支持 SenseVoice 系列模型</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">分析模型（LLM）</label>
+        <input type="text" class="form-input" id="sf-llm-model"
+               placeholder="deepseek-ai/DeepSeek-V3" />
+        <div class="form-hint">推荐：deepseek-ai/DeepSeek-V3 · Qwen/Qwen2.5-72B-Instruct</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-ghost" onclick="closeSettings()">取消</button>
+      <button class="btn btn-primary" onclick="saveSettings()">
+        <span>✓</span> 保存配置
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== JavaScript ===== -->
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  file: null,
+  provider: 'openrouter',
+  transcript: '',
+  bilingualOriginal: '',
+  bilingualChinese: '',
+  analysis: null,
+  markdown: '',
+  isProcessing: false,
+};
+
+/* ============================================================
+   LIVE INTERVIEW STATE
+   ============================================================ */
+const liveState = {
+  isRecording: false,
+  mediaRecorder: null,
+  audioContext: null,
+  analyser: null,
+  microphone: null,
+  audioChunks: [],
+  segments: [],
+  startTime: null,
+  timerInterval: null,
+  segmentInterval: null,
+  animationId: null,
+  fullTranscript: '',
+  translatedTranscript: '',
+  currentSegmentIndex: 0,
+  processingQueue: [],
+  isProcessingSegment: false,
+  analysis: null,
+  markdown: '',
+};
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+const DEFAULTS = {
+  'or-apikey': '',
+  'or-whisper-model': 'openai/whisper-large-v3',
+  'or-llm-model': 'openai/gpt-4o-mini',
+  'sf-apikey': '',
+  'sf-whisper-model': 'FunAudioLLM/SenseVoiceSmall',
+  'sf-llm-model': 'deepseek-ai/DeepSeek-V3',
+  'active-provider': 'openrouter',
+};
+
+function loadSettings() {
+  for (const [key, def] of Object.entries(DEFAULTS)) {
+    const val = localStorage.getItem('urc_' + key) || def;
+    const el = document.getElementById(key);
+    if (el) el.value = val;
+  }
+  const provider = localStorage.getItem('urc_active-provider') || 'openrouter';
+  switchProvider(provider, false);
+}
+
+function saveSettings() {
+  for (const key of Object.keys(DEFAULTS)) {
+    const el = document.getElementById(key);
+    if (el) localStorage.setItem('urc_' + key, el.value);
+  }
+  localStorage.setItem('urc_active-provider', state.provider);
+  showToast('✅ 配置已保存', 'success');
+  closeSettings();
+}
+
+function getConfig() {
+  const p = state.provider;
+  if (p === 'openrouter') {
+    return {
+      provider: 'openrouter',
+      apiKey: localStorage.getItem('urc_or-apikey') || '',
+      whisperModel: localStorage.getItem('urc_or-whisper-model') || DEFAULTS['or-whisper-model'],
+      llmModel: localStorage.getItem('urc_or-llm-model') || DEFAULTS['or-llm-model'],
+      baseUrl: 'https://openrouter.ai/api/v1',
+    };
+  } else {
+    return {
+      provider: 'siliconflow',
+      apiKey: localStorage.getItem('urc_sf-apikey') || '',
+      whisperModel: localStorage.getItem('urc_sf-whisper-model') || DEFAULTS['sf-whisper-model'],
+      llmModel: localStorage.getItem('urc_sf-llm-model') || DEFAULTS['sf-llm-model'],
+      baseUrl: 'https://api.siliconflow.cn/v1',
+    };
+  }
+}
+
+function switchProvider(provider, save = true) {
+  state.provider = provider;
+  document.getElementById('config-openrouter').style.display = provider === 'openrouter' ? '' : 'none';
+  document.getElementById('config-siliconflow').style.display = provider === 'siliconflow' ? '' : 'none';
+  document.getElementById('tab-openrouter').classList.toggle('active', provider === 'openrouter');
+  document.getElementById('tab-siliconflow').classList.toggle('active', provider === 'siliconflow');
+  if (save) localStorage.setItem('urc_active-provider', provider);
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openSettings() {
+  loadSettings();
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+
+function closeSettingsOnBg(e) {
+  if (e.target === document.getElementById('settingsModal')) closeSettings();
+}
+
+function togglePasswordVis(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btn.textContent = isHidden ? '🙈' : '👁️';
+}
+
+/* ============================================================
+   FILE UPLOAD
+   ============================================================ */
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+
+fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+uploadZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+// prevent file input from triggering when clicking toggle button
+uploadZone.addEventListener('click', e => {
+  if (e.target !== uploadZone && e.target.tagName !== 'INPUT'
+      && !uploadZone.contains(e.target)) return;
+});
+
+function handleFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('audio/') && !file.type.startsWith('video/')) {
+    showToast('⚠️ 请上传音频文件（MP3、WAV、M4A 等）', 'error');
+    return;
+  }
+  const maxMB = 25;
+  if (file.size > maxMB * 1024 * 1024) {
+    showToast(`⚠️ 文件大小超过 ${maxMB}MB 限制`, 'error');
+    return;
+  }
+
+  state.file = file;
+  const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+
+  uploadZone.classList.add('has-file');
+  uploadZone.querySelector('input').style.pointerEvents = 'none';
+
+  // Replace content with file info
+  const icon = document.getElementById('uploadIcon');
+  const title = document.getElementById('uploadTitle');
+  const subtitle = document.getElementById('uploadSubtitle');
+  const formats = document.getElementById('uploadFormats');
+
+  icon.style.display = 'none';
+  title.style.display = 'none';
+  subtitle.style.display = 'none';
+  formats.style.display = 'none';
+
+  // Inject file info
+  let fileInfoEl = document.getElementById('fileInfoDisplay');
+  if (!fileInfoEl) {
+    fileInfoEl = document.createElement('div');
+    fileInfoEl.id = 'fileInfoDisplay';
+    fileInfoEl.className = 'file-info';
+    uploadZone.appendChild(fileInfoEl);
+  }
+  fileInfoEl.innerHTML = `
+    <div class="file-info-icon">🎵</div>
+    <div class="file-info-text">
+      <div class="name">${escHtml(file.name)}</div>
+      <div class="meta">${sizeMB} MB · ${file.type || '未知格式'}</div>
+    </div>
+    <button class="btn btn-ghost" style="margin-left:auto" onclick="clearFile(event)">✕ 移除</button>
+  `;
+
+  document.getElementById('fileSizeBadge').textContent = sizeMB + ' MB';
+  document.getElementById('fileSizeBadge').style.display = '';
+  document.getElementById('langConfig').style.display = '';
+  document.getElementById('startBtn').disabled = false;
+}
+
+function clearFile(e) {
+  e.stopPropagation();
+  state.file = null;
+  fileInput.value = '';
+  uploadZone.classList.remove('has-file');
+  uploadZone.querySelector('input').style.pointerEvents = '';
+
+  document.getElementById('uploadIcon').style.display = '';
+  document.getElementById('uploadTitle').style.display = '';
+  document.getElementById('uploadSubtitle').style.display = '';
+  document.getElementById('uploadFormats').style.display = '';
+  const fi = document.getElementById('fileInfoDisplay');
+  if (fi) fi.remove();
+
+  document.getElementById('fileSizeBadge').style.display = 'none';
+  document.getElementById('langConfig').style.display = 'none';
+  document.getElementById('startBtn').disabled = true;
+}
+
+/* ============================================================
+   PIPELINE STEPS
+   ============================================================ */
+function setStep(n, status) {
+  // status: 'active' | 'done'
+  const el = document.getElementById('step' + n);
+  el.classList.remove('active', 'done');
+  el.classList.add(status);
+  if (status === 'done' && n < 5) {
+    document.getElementById('conn' + n).classList.add('done');
+  }
+}
+
+function setProgress(id, state_str, desc) {
+  // state_str: 'running' | 'done' | 'error' | 'idle'
+  const item = document.getElementById('prog-' + id);
+  const descEl = document.getElementById('prog-' + id + '-desc');
+  const statusEl = document.getElementById('prog-' + id + '-status');
+
+  item.classList.remove('running', 'done', 'error');
+  if (state_str !== 'idle') item.classList.add(state_str);
+
+  if (desc) descEl.textContent = desc;
+
+  const icons = {
+    running: '<div class="spinner"></div>',
+    done: '<span style="color:var(--success); font-size:18px;">✓</span>',
+    error: '<span style="color:var(--danger); font-size:18px;">✕</span>',
+    idle: '<span style="color:var(--text-muted); font-size:18px;">○</span>',
+  };
+  statusEl.innerHTML = icons[state_str] || icons.idle;
+}
+
+/* ============================================================
+   MAIN ANALYSIS FLOW
+   ============================================================ */
+async function startAnalysis() {
+  const cfg = getConfig();
+  if (!cfg.apiKey) {
+    showToast('⚠️ 请先在设置中配置 API Key', 'error');
+    openSettings();
+    return;
+  }
+  if (!state.file) {
+    showToast('⚠️ 请先上传音频文件', 'error');
+    return;
+  }
+
+  state.isProcessing = true;
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('resetBtn').style.display = 'none';
+
+  // Show progress card
+  document.getElementById('progressCard').classList.add('visible');
+  document.getElementById('resultsSection').classList.remove('visible');
+
+  // Step 2: Transcribe
+  setStep(2, 'active');
+  setProgress('transcribe', 'running', '正在调用 Whisper API 转写…');
+
+  let transcript;
+  try {
+    transcript = await transcribeAudio(state.file, cfg);
+    state.transcript = transcript;
+    setProgress('transcribe', 'done', `转写完成，共 ${transcript.length} 字符`);
+    setStep(2, 'done');
+    setStep(3, 'active');
+  } catch (err) {
+    setProgress('transcribe', 'error', '转写失败：' + err.message);
+    setStep(2, 'active');
+    showToast('❌ 转写失败：' + err.message, 'error');
+    finishWithError();
+    return;
+  }
+
+  // Step 3: Bilingual
+  setProgress('bilingual', 'running', '正在生成中英双语对照…');
+  let bilingual;
+  try {
+    bilingual = await generateBilingual(transcript, cfg);
+    state.bilingualOriginal = bilingual.original;
+    state.bilingualChinese = bilingual.chinese;
+    setProgress('bilingual', 'done', '双语对照生成完成');
+    setStep(3, 'done');
+    setStep(4, 'active');
+  } catch (err) {
+    setProgress('bilingual', 'error', '生成失败：' + err.message);
+    showToast('❌ 双语对照失败：' + err.message, 'error');
+    finishWithError();
+    return;
+  }
+
+  // Step 4: Analyze
+  setProgress('analyze', 'running', '正在提取痛点、需求、情感倾向…');
+  let analysis;
+  try {
+    analysis = await analyzeTranscript(transcript, cfg);
+    state.analysis = analysis;
+    setProgress('analyze', 'done', `提取到 ${analysis.painPoints.length} 个痛点`);
+    setStep(4, 'done');
+    setStep(5, 'active');
+  } catch (err) {
+    setProgress('analyze', 'error', '分析失败：' + err.message);
+    showToast('❌ 智能分析失败：' + err.message, 'error');
+    finishWithError();
+    return;
+  }
+
+  // Step 5: Generate Report
+  setProgress('report', 'running', '正在生成结构化调研笔记…');
+  try {
+    const md = buildMarkdown(transcript, bilingual, analysis, state.file.name);
+    state.markdown = md;
+    setProgress('report', 'done', '调研笔记已生成');
+    setStep(5, 'done');
+  } catch (err) {
+    setProgress('report', 'error', '生成失败：' + err.message);
+    showToast('❌ 笔记生成失败：' + err.message, 'error');
+    finishWithError();
+    return;
+  }
+
+  // Show results
+  document.getElementById('progressBadge').textContent = '完成';
+  document.getElementById('progressBadge').className = 'badge badge-green';
+  showResults();
+  document.getElementById('resetBtn').style.display = '';
+  state.isProcessing = false;
+}
+
+function finishWithError() {
+  document.getElementById('progressBadge').textContent = '出错';
+  document.getElementById('progressBadge').className = 'badge badge-red';
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('resetBtn').style.display = '';
+  state.isProcessing = false;
+}
+
+function resetAll() {
+  state.file = null;
+  state.transcript = '';
+  state.bilingualOriginal = '';
+  state.bilingualChinese = '';
+  state.analysis = null;
+  state.markdown = '';
+  state.isProcessing = false;
+
+  // Reset pipeline steps
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('step' + i);
+    el.classList.remove('active', 'done');
+    if (i === 1) el.classList.add('active');
+  }
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('conn' + i).classList.remove('done');
+  }
+
+  // Reset progress
+  ['transcribe','bilingual','analyze','report'].forEach(id => setProgress(id, 'idle', '等待开始…'));
+  document.getElementById('prog-bilingual-desc').textContent = '等待上一步完成…';
+  document.getElementById('prog-analyze-desc').textContent = '等待上一步完成…';
+  document.getElementById('prog-report-desc').textContent = '等待上一步完成…';
+
+  document.getElementById('progressCard').classList.remove('visible');
+  document.getElementById('progressBadge').textContent = '处理中';
+  document.getElementById('progressBadge').className = 'badge badge-blue';
+  document.getElementById('resultsSection').classList.remove('visible');
+  document.getElementById('resetBtn').style.display = 'none';
+  document.getElementById('startBtn').disabled = true;
+
+  // Reset file
+  fileInput.value = '';
+  uploadZone.classList.remove('has-file');
+  uploadZone.querySelector('input').style.pointerEvents = '';
+  document.getElementById('uploadIcon').style.display = '';
+  document.getElementById('uploadTitle').style.display = '';
+  document.getElementById('uploadSubtitle').style.display = '';
+  document.getElementById('uploadFormats').style.display = '';
+  const fi = document.getElementById('fileInfoDisplay');
+  if (fi) fi.remove();
+  document.getElementById('fileSizeBadge').style.display = 'none';
+  document.getElementById('langConfig').style.display = 'none';
+}
+
+/* ============================================================
+   API: TRANSCRIBE
+   ============================================================ */
+async function transcribeAudio(file, cfg) {
+  const formData = new FormData();
+  formData.append('file', file, file.name);
+  formData.append('model', cfg.whisperModel);
+
+  const srcLang = document.getElementById('srcLang').value;
+  if (srcLang !== 'auto') formData.append('language', srcLang);
+
+  const endpoint = cfg.baseUrl + '/audio/transcriptions';
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + cfg.apiKey },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`HTTP ${res.status}: ${err.slice(0, 200)}`);
+  }
+
+  const data = await res.json();
+  // Whisper API returns { text: "..." }
+  return data.text || data.transcription || JSON.stringify(data);
+}
+
+/* ============================================================
+   API: BILINGUAL
+   ============================================================ */
+async function generateBilingual(transcript, cfg) {
+  const depth = document.getElementById('analysisDepth').value;
+
+  const systemPrompt = `你是一位专业的用户研究翻译助手。
+请将用户提供的访谈转写文本处理为中英双语对照格式。
+如果原文是英文，请提供准确的中文翻译；如果原文是中文，请提供流畅的英文翻译；如果是混合语言，请以中文为主进行整理翻译。
+
+返回 JSON 格式：
+{
+  "original": "原文内容（保持原语言）",
+  "chinese": "中文版本（如原文是中文则进行整理优化，英文则翻译为中文）"
+}
+
+注意：
+- 保持原文意思不变
+- 翻译要自然流畅，符合用研场景
+- 不要添加任何解释或额外内容，只返回 JSON`;
+
+  const userPrompt = `请处理以下访谈转写文本：\n\n${transcript}`;
+
+  const result = await callLLM(cfg, systemPrompt, userPrompt, false);
+
+  try {
+    // Extract JSON from response
+    const jsonMatch = result.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('未找到 JSON 内容');
+    const parsed = JSON.parse(jsonMatch[0]);
+    return {
+      original: parsed.original || transcript,
+      chinese: parsed.chinese || result,
+    };
+  } catch (e) {
+    // Fallback: treat result as Chinese translation
+    return {
+      original: transcript,
+      chinese: result,
+    };
+  }
+}
+
+/* ============================================================
+   API: ANALYZE
+   ============================================================ */
+async function analyzeTranscript(transcript, cfg) {
+  const depth = document.getElementById('analysisDepth').value;
+
+  const depthInstructions = {
+    quick: '请进行快速摘要，每个类别提供 2-3 条关键内容。',
+    standard: '请进行标准分析，每个类别提供 3-5 条内容，要具体且有洞察性。',
+    deep: '请进行深度分析，每个类别提供 5-7 条内容，要深入挖掘隐性需求和情感根因。',
+  };
+
+  const systemPrompt = `你是一位资深用户体验研究专家，擅长从访谈内容中提炼核心洞察。
+
+${depthInstructions[depth] || depthInstructions.standard}
+
+请分析访谈文本并返回以下 JSON 格式（严格按照此格式，不要有额外内容）：
+{
+  "painPoints": ["痛点1", "痛点2", "痛点3"],
+  "coreNeeds": ["需求1", "需求2", "需求3"],
+  "keyInsights": ["洞察1", "洞察2", "洞察3"],
+  "emotion": {
+    "overall": "正面/负面/中性/复杂",
+    "positive": 30,
+    "negative": 50,
+    "neutral": 20,
+    "summary": "情感倾向简要描述，1-2句话"
+  },
+  "summary": "访谈核心摘要，2-3句话概括"
+}
+
+注意：
+- positive + negative + neutral 的值合计应为 100
+- 每条内容都要具体、可操作，避免模糊表述
+- 痛点要描述问题本质，需求要描述期望状态
+- 洞察要发现隐性规律或反常识的发现`;
+
+  const userPrompt = `请分析以下用户访谈内容：\n\n${transcript}`;
+
+  const result = await callLLM(cfg, systemPrompt, userPrompt, false);
+
+  try {
+    const jsonMatch = result.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('未找到 JSON 内容');
+    const parsed = JSON.parse(jsonMatch[0]);
+    return {
+      painPoints: parsed.painPoints || [],
+      coreNeeds: parsed.coreNeeds || [],
+      keyInsights: parsed.keyInsights || [],
+      emotion: parsed.emotion || { overall: '未知', positive: 33, negative: 33, neutral: 34, summary: '无法判断' },
+      summary: parsed.summary || '',
+    };
+  } catch (e) {
+    throw new Error('分析结果解析失败：' + e.message);
+  }
+}
+
+/* ============================================================
+   API: CALL LLM
+   ============================================================ */
+async function callLLM(cfg, systemPrompt, userPrompt, stream = false) {
+  const endpoint = cfg.baseUrl + '/chat/completions';
+
+  const body = {
+    model: cfg.llmModel,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ],
+    temperature: 0.3,
+    max_tokens: 4096,
+    stream: stream,
+  };
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + cfg.apiKey,
+      'Content-Type': 'application/json',
+      ...(cfg.provider === 'openrouter' ? {
+        'HTTP-Referer': 'https://user-research-copilot.local',
+        'X-Title': 'User Research Copilot',
+      } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`HTTP ${res.status}: ${err.slice(0, 300)}`);
+  }
+
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || '';
+}
+
+/* ============================================================
+   BUILD MARKDOWN
+   ============================================================ */
+function buildMarkdown(transcript, bilingual, analysis, filename) {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit' });
+  const timeStr = now.toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' });
+  const depth = document.getElementById('analysisDepth');
+  const depthLabel = depth ? depth.options[depth.selectedIndex].text : '标准分析';
+
+  const painList = analysis.painPoints.map((p, i) => `${i + 1}. ${p}`).join('\n');
+  const needList = analysis.coreNeeds.map((n, i) => `${i + 1}. ${n}`).join('\n');
+  const insightList = analysis.keyInsights.map((k, i) => `${i + 1}. ${k}`).join('\n');
+
+  const emotionOverall = analysis.emotion.overall;
+  const emotionEmoji = { '正面': '😊', '负面': '😞', '中性': '😐', '复杂': '🤔' }[emotionOverall] || '💬';
+
+  return `# 📋 用户访谈调研笔记
+
+**文件名**：${filename}
+**分析时间**：${dateStr} ${timeStr}
+**分析深度**：${depthLabel}
+
+---
+
+## 📝 核心摘要
+
+${analysis.summary || '（无摘要）'}
+
+---
+
+## 🌐 原文转写
+
+\`\`\`
+${transcript}
+\`\`\`
+
+---
+
+## 🈶 中文翻译
+
+${bilingual.chinese || '（无翻译）'}
+
+---
+
+## 😣 用户痛点
+
+${painList || '（未识别到痛点）'}
+
+---
+
+## 💡 核心需求
+
+${needList || '（未识别到需求）'}
+
+---
+
+## 🔍 关键洞察
+
+${insightList || '（无关键洞察）'}
+
+---
+
+## 💬 情感倾向分析
+
+- **总体情绪**：${emotionOverall} ${emotionEmoji}
+- **正面情绪**：${analysis.emotion.positive}%
+- **负面情绪**：${analysis.emotion.negative}%
+- **中性情绪**：${analysis.emotion.neutral}%
+- **情感描述**：${analysis.emotion.summary || '无'}
+
+---
+
+*由 智能用研助手 (User Research Copilot) 生成 · ${dateStr} ${timeStr}*
+`;
+}
+
+/* ============================================================
+   SHOW RESULTS
+   ============================================================ */
+function showResults() {
+  const a = state.analysis;
+
+  // Transcript
+  document.getElementById('transcriptText').textContent = state.transcript;
+
+  // Bilingual
+  document.getElementById('bilingualOriginal').textContent = state.bilingualOriginal || state.transcript;
+  document.getElementById('bilingualChinese').textContent = state.bilingualChinese;
+
+  // Analysis
+  const painEl = document.getElementById('painPoints');
+  const needEl = document.getElementById('coreNeeds');
+  const insightEl = document.getElementById('keyInsights');
+  const emotionEl = document.getElementById('emotionScore');
+
+  painEl.innerHTML = a.painPoints.map(p => `<li>${escHtml(p)}</li>`).join('');
+  needEl.innerHTML = a.coreNeeds.map(n => `<li>${escHtml(n)}</li>`).join('');
+  insightEl.innerHTML = a.keyInsights.map(k => `<li>${escHtml(k)}</li>`).join('');
+
+  const emotionOverall = a.emotion.overall;
+  const emotionEmoji = { '正面': '😊', '负面': '😞', '中性': '😐', '复杂': '🤔' }[emotionOverall] || '💬';
+  emotionEl.innerHTML = `
+    <div style="font-size:14px; margin-bottom:8px;">
+      <strong>${emotionEmoji} ${emotionOverall}</strong>
+      <span style="color:var(--text-secondary); font-size:12px; margin-left:8px;">${escHtml(a.emotion.summary || '')}</span>
+    </div>
+    <div class="emotion-meter">
+      <span class="label">😊 正面</span>
+      <div class="bar-track"><div class="bar-fill positive" style="width:${a.emotion.positive}%"></div></div>
+      <span class="val">${a.emotion.positive}%</span>
+    </div>
+    <div class="emotion-meter">
+      <span class="label">😞 负面</span>
+      <div class="bar-track"><div class="bar-fill negative" style="width:${a.emotion.negative}%"></div></div>
+      <span class="val">${a.emotion.negative}%</span>
+    </div>
+    <div class="emotion-meter">
+      <span class="label">😐 中性</span>
+      <div class="bar-track"><div class="bar-fill neutral" style="width:${a.emotion.neutral}%"></div></div>
+      <span class="val">${a.emotion.neutral}%</span>
+    </div>
+  `;
+
+  // Markdown
+  document.getElementById('markdownOutput').textContent = state.markdown;
+
+  // Show section
+  document.getElementById('resultsSection').classList.add('visible');
+  switchTab('transcript');
+
+  // Scroll to results
+  setTimeout(() => {
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+
+  showToast('🎉 分析完成！报告已生成', 'success');
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(name) {
+  const tabs = ['transcript', 'bilingual', 'analysis', 'markdown'];
+  tabs.forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === name);
+    document.getElementById('panel-' + t).classList.toggle('active', t === name);
+  });
+}
+
+/* ============================================================
+   COPY / DOWNLOAD
+   ============================================================ */
+function copyMarkdown() {
+  if (!state.markdown) {
+    showToast('⚠️ 尚无内容可复制', 'error');
+    return;
+  }
+  navigator.clipboard.writeText(state.markdown)
+    .then(() => showToast('📋 已复制到剪贴板', 'success'))
+    .catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = state.markdown;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 已复制到剪贴板', 'success');
+    });
+}
+
+function downloadMarkdown() {
+  if (!state.markdown) {
+    showToast('⚠️ 尚无内容可下载', 'error');
+    return;
+  }
+  const blob = new Blob([state.markdown], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const filename = state.file
+    ? state.file.name.replace(/\.[^.]+$/, '') + '_调研笔记.md'
+    : '调研笔记.md';
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('⬇️ 文件下载已开始', 'success');
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3200);
+}
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ============================================================
+   MODE SWITCHING
+   ============================================================ */
+function switchMode(mode) {
+  document.querySelectorAll('.mode-tab').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.mode-panel').forEach(panel => panel.classList.remove('active'));
+  document.getElementById('mode-tab-' + mode).classList.add('active');
+  document.getElementById('mode-' + mode).classList.add('active');
+}
+
+/* ============================================================
+   LIVE INTERVIEW - START/STOP
+   ============================================================ */
+async function startLiveInterview() {
+  const cfg = getConfig();
+  if (!cfg.apiKey) {
+    showToast('⚠️ 请先在设置中配置 API Key', 'error');
+    openSettings();
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    liveState.isRecording = true;
+    liveState.startTime = Date.now();
+    liveState.segments = [];
+    liveState.fullTranscript = '';
+    liveState.translatedTranscript = '';
+    liveState.currentSegmentIndex = 0;
+    liveState.processingQueue = [];
+
+    // Setup Audio Context for visualization
+    liveState.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    liveState.analyser = liveState.audioContext.createAnalyser();
+    liveState.microphone = liveState.audioContext.createMediaStreamSource(stream);
+    liveState.microphone.connect(liveState.analyser);
+    liveState.analyser.fftSize = 256;
+
+    // Setup MediaRecorder
+    liveState.mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+    liveState.audioChunks = [];
+
+    liveState.mediaRecorder.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        liveState.audioChunks.push(event.data);
+      }
+    };
+
+    liveState.mediaRecorder.onstop = async () => {
+      // Process any remaining audio chunks
+      if (liveState.audioChunks.length > 0) {
+        await processAudioSegment();
+      }
+      stopAudioContext();
+    };
+
+    // Start recording
+    liveState.mediaRecorder.start(1000); // Collect data every second
+
+    // Start the 8-second segment timer
+    liveState.segmentInterval = setInterval(() => {
+      if (liveState.isRecording) {
+        processAudioSegment();
+      }
+    }, 8000);
+
+    // Start timer display
+    liveState.timerInterval = setInterval(updateTimer, 1000);
+
+    // Start visualization
+    drawVisualizer();
+
+    // Update UI
+    updateLiveUI('recording');
+    showToast('🎙️ 录音已开始', 'success');
+
+  } catch (err) {
+    console.error('录音启动失败:', err);
+    if (err.name === 'NotAllowedError') {
+      showToast('❌ 麦克风权限被拒绝，请在浏览器设置中允许麦克风访问', 'error');
+    } else {
+      showToast('❌ 无法启动录音: ' + err.message, 'error');
+    }
+  }
+}
+
+function stopLiveInterview() {
+  liveState.isRecording = false;
+
+  // Stop timers
+  if (liveState.timerInterval) {
+    clearInterval(liveState.timerInterval);
+    liveState.timerInterval = null;
+  }
+  if (liveState.segmentInterval) {
+    clearInterval(liveState.segmentInterval);
+    liveState.segmentInterval = null;
+  }
+
+  // Stop recording
+  if (liveState.mediaRecorder && liveState.mediaRecorder.state !== 'inactive') {
+    liveState.mediaRecorder.stop();
+    liveState.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+  }
+
+  // Stop animation
+  if (liveState.animationId) {
+    cancelAnimationFrame(liveState.animationId);
+    liveState.animationId = null;
+  }
+
+  // Update UI
+  updateLiveUI('stopped');
+  showToast('🛑 录音已停止，正在生成笔记...', 'info');
+
+  // Generate final report after all segments are processed
+  setTimeout(() => {
+    waitForProcessingAndGenerateReport();
+  }, 2000);
+}
+
+function stopAudioContext() {
+  if (liveState.audioContext && liveState.audioContext.state !== 'closed') {
+    liveState.audioContext.close();
+  }
+  liveState.analyser = null;
+  liveState.microphone = null;
+}
+
+/* ============================================================
+   LIVE INTERVIEW - AUDIO SEGMENT PROCESSING
+   ============================================================ */
+async function processAudioSegment() {
+  if (liveState.audioChunks.length === 0) return;
+
+  const chunks = [...liveState.audioChunks];
+  liveState.audioChunks = [];
+
+  const blob = new Blob(chunks, { type: 'audio/webm' });
+  const segmentIndex = liveState.currentSegmentIndex++;
+
+  // Add to processing queue
+  liveState.processingQueue.push({ blob, index: segmentIndex });
+
+  // Display empty segment placeholder
+  addLiveSegment(segmentIndex);
+
+  // Process queue
+  processSegmentQueue();
+}
+
+async function processSegmentQueue() {
+  if (liveState.isProcessingSegment || liveState.processingQueue.length === 0) return;
+
+  liveState.isProcessingSegment = true;
+  document.getElementById('processingBadge').style.display = '';
+
+  const { blob, index } = liveState.processingQueue.shift();
+
+  try {
+    // 1. Transcribe
+    updateSegmentStatus(index, 'transcribing');
+    const transcript = await transcribeLiveSegment(blob);
+
+    if (transcript && transcript.trim()) {
+      // Update original text
+      updateSegmentOriginal(index, transcript);
+      liveState.fullTranscript += (liveState.fullTranscript ? ' ' : '') + transcript;
+
+      // 2. Translate
+      updateSegmentStatus(index, 'translating');
+      const translation = await translateSegment(transcript);
+
+      // Update translation
+      updateSegmentTranslation(index, translation);
+      liveState.translatedTranscript += (liveState.translatedTranscript ? ' ' : '') + translation;
+
+      // Store segment
+      liveState.segments.push({
+        index,
+        original: transcript,
+        translation,
+        timestamp: Date.now()
+      });
+
+      updateSegmentStatus(index, 'done');
+      document.getElementById('segmentBadge').textContent = `${liveState.segments.length} 段音频`;
+    }
+  } catch (err) {
+    console.error('Segment processing error:', err);
+    updateSegmentStatus(index, 'error');
+  } finally {
+    liveState.isProcessingSegment = false;
+    document.getElementById('processingBadge').style.display = 'none';
+
+    // Continue processing queue
+    if (liveState.processingQueue.length > 0) {
+      processSegmentQueue();
+    }
+  }
+}
+
+async function transcribeLiveSegment(blob) {
+  const cfg = getConfig();
+  const formData = new FormData();
+  formData.append('file', blob, 'segment.webm');
+  formData.append('model', cfg.whisperModel);
+
+  const srcLang = document.getElementById('liveSrcLang').value;
+  if (srcLang !== 'auto') formData.append('language', srcLang);
+
+  const endpoint = 'https://openrouter.ai/api/v1/audio/transcriptions';
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + cfg.apiKey },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`HTTP ${res.status}: ${err.slice(0, 200)}`);
+  }
+
+  const data = await res.json();
+  return data.text || data.transcription || '';
+}
+
+async function translateSegment(text) {
+  const cfg = getConfig();
+  const targetLang = document.getElementById('liveTargetLang').value;
+
+  const langNames = {
+    'zh': '中文',
+    'en': '英语',
+    'ja': '日语',
+    'ko': '韩语',
+    'es': '西班牙语',
+    'fr': '法语',
+    'de': '德语'
+  };
+
+  const systemPrompt = `你是一位专业的翻译助手。请将以下内容翻译为${langNames[targetLang] || '中文'}。
+只需返回翻译结果，不要添加任何解释或额外内容。`;
+
+  const result = await callLLM(cfg, systemPrompt, text, false);
+  return result.trim();
+}
+
+/* ============================================================
+   LIVE INTERVIEW - UI UPDATES
+   ============================================================ */
+function updateLiveUI(status) {
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerValue = document.getElementById('timerValue');
+  const startBtn = document.getElementById('startLiveBtn');
+  const stopBtn = document.getElementById('stopLiveBtn');
+  const recordingStatus = document.getElementById('recordingStatus');
+  const audioVisualizer = document.getElementById('audioVisualizer');
+  const transcriptCard = document.getElementById('liveTranscriptCard');
+
+  if (status === 'recording') {
+    timerDisplay.style.display = '';
+    timerValue.classList.add('recording');
+    startBtn.style.display = 'none';
+    stopBtn.style.display = '';
+    recordingStatus.style.display = '';
+    recordingStatus.className = 'badge badge-recording';
+    audioVisualizer.style.display = '';
+    transcriptCard.style.display = '';
+    document.getElementById('liveResultsSection').classList.remove('visible');
+
+    // Update language labels
+    const srcLang = document.getElementById('liveSrcLang');
+    const targetLang = document.getElementById('liveTargetLang');
+    const langNames = {
+      'auto': '自动检测',
+      'en': 'English',
+      'zh': '中文',
+      'ja': '日本語',
+      'ko': '한국어',
+      'es': 'Español',
+      'fr': 'Français',
+      'de': 'Deutsch'
+    };
+    document.getElementById('originalLangLabel').textContent = langNames[srcLang.value] || '原文';
+    document.getElementById('translationLangLabel').textContent = langNames[targetLang.value] || '翻译';
+  } else {
+    timerValue.classList.remove('recording');
+    startBtn.style.display = '';
+    stopBtn.style.display = 'none';
+    recordingStatus.style.display = 'none';
+    audioVisualizer.style.display = 'none';
+  }
+}
+
+function updateTimer() {
+  if (!liveState.startTime) return;
+  const elapsed = Math.floor((Date.now() - liveState.startTime) / 1000);
+  const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const seconds = (elapsed % 60).toString().padStart(2, '0');
+  document.getElementById('timerValue').textContent = `${minutes}:${seconds}`;
+}
+
+function drawVisualizer() {
+  if (!liveState.analyser) return;
+
+  const canvas = document.getElementById('visualizerCanvas');
+  const ctx = canvas.getContext('2d');
+  const bufferLength = liveState.analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufferLength);
+
+  function draw() {
+    if (!liveState.isRecording) return;
+
+    liveState.animationId = requestAnimationFrame(draw);
+    liveState.analyser.getByteFrequencyData(dataArray);
+
+    ctx.fillStyle = '#161b22';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const barWidth = (canvas.width / bufferLength) * 2.5;
+    let barHeight;
+    let x = 0;
+
+    for (let i = 0; i < bufferLength; i++) {
+      barHeight = dataArray[i] / 2;
+
+      const gradient = ctx.createLinearGradient(0, canvas.height, 0, canvas.height - barHeight);
+      gradient.addColorStop(0, '#58a6ff');
+      gradient.addColorStop(1, '#bc8cff');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+
+      x += barWidth + 1;
+    }
+  }
+
+  draw();
+}
+
+/* ============================================================
+   LIVE INTERVIEW - SEGMENT DISPLAY
+   ============================================================ */
+function addLiveSegment(index) {
+  const originalContent = document.getElementById('liveOriginalContent');
+  const translationContent = document.getElementById('liveTranslationContent');
+
+  // Clear empty state on first segment
+  if (index === 0) {
+    originalContent.innerHTML = '';
+    translationContent.innerHTML = '';
+  }
+
+  const timeStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  // Original segment
+  const originalSeg = document.createElement('div');
+  originalSeg.className = 'live-segment';
+  originalSeg.id = `live-seg-orig-${index}`;
+  originalSeg.innerHTML = `
+    <div class="live-segment-header">
+      <span class="live-segment-time">${timeStr}</span>
+      <span class="live-segment-status" id="live-status-${index}">
+        <span class="spinner" style="width:12px;height:12px;border-width:1px;"></span> 转写中...
+      </span>
+    </div>
+    <div class="live-segment-text" id="live-text-orig-${index}">
+      <span class="typing-cursor"></span>
+    </div>
+  `;
+  originalContent.appendChild(originalSeg);
+
+  // Translation segment
+  const translationSeg = document.createElement('div');
+  translationSeg.className = 'live-segment';
+  translationSeg.id = `live-seg-trans-${index}`;
+  translationSeg.innerHTML = `
+    <div class="live-segment-header">
+      <span class="live-segment-time">${timeStr}</span>
+      <span class="live-segment-status" id="live-trans-status-${index}">等待翻译...</span>
+    </div>
+    <div class="live-segment-text translating" id="live-text-trans-${index}">-</div>
+  `;
+  translationContent.appendChild(translationSeg);
+
+  // Scroll to bottom
+  originalContent.scrollTop = originalContent.scrollHeight;
+  translationContent.scrollTop = translationContent.scrollHeight;
+}
+
+function updateSegmentStatus(index, status) {
+  const statusEl = document.getElementById(`live-status-${index}`);
+  const transStatusEl = document.getElementById(`live-trans-status-${index}`);
+  if (!statusEl) return;
+
+  if (status === 'transcribing') {
+    statusEl.innerHTML = '<span class="spinner" style="width:12px;height:12px;border-width:1px;"></span> 转写中...';
+  } else if (status === 'translating') {
+    statusEl.innerHTML = '✓ 已转写';
+    if (transStatusEl) transStatusEl.innerHTML = '<span class="spinner" style="width:12px;height:12px;border-width:1px;"></span> 翻译中...';
+  } else if (status === 'done') {
+    statusEl.innerHTML = '✓ 已转写';
+    if (transStatusEl) transStatusEl.textContent = '✓ 已翻译';
+  } else if (status === 'error') {
+    statusEl.innerHTML = '<span style="color:var(--danger)">✕ 失败</span>';
+    if (transStatusEl) transStatusEl.textContent = '-';
+  }
+}
+
+function updateSegmentOriginal(index, text) {
+  const textEl = document.getElementById(`live-text-orig-${index}`);
+  if (textEl) {
+    typewriterEffect(textEl, text);
+  }
+}
+
+function updateSegmentTranslation(index, text) {
+  const textEl = document.getElementById(`live-text-trans-${index}`);
+  if (textEl) {
+    textEl.classList.remove('translating');
+    textEl.classList.add('translated');
+    typewriterEffect(textEl, text);
+  }
+
+  // Scroll to bottom
+  const translationContent = document.getElementById('liveTranslationContent');
+  translationContent.scrollTop = translationContent.scrollHeight;
+}
+
+function typewriterEffect(element, text) {
+  let i = 0;
+  element.innerHTML = '<span class="typing-cursor"></span>';
+
+  function type() {
+    if (i < text.length) {
+      element.textContent = text.substring(0, i + 1);
+      const cursor = document.createElement('span');
+      cursor.className = 'typing-cursor';
+      element.appendChild(cursor);
+      i++;
+      setTimeout(type, 15);
+    } else {
+      element.textContent = text;
+    }
+  }
+
+  type();
+}
+
+/* ============================================================
+   LIVE INTERVIEW - FINAL REPORT GENERATION
+   ============================================================ */
+async function waitForProcessingAndGenerateReport() {
+  // Wait for all segments to be processed
+  while (liveState.processingQueue.length > 0 || liveState.isProcessingSegment) {
+    await new Promise(r => setTimeout(r, 500));
+  }
+
+  if (liveState.segments.length === 0) {
+    showToast('⚠️ 没有录音内容可分析', 'warning');
+    return;
+  }
+
+  showToast('📝 正在生成访谈笔记...', 'info');
+
+  try {
+    const cfg = getConfig();
+    const depth = document.getElementById('liveAnalysisDepth').value;
+
+    // Generate analysis
+    const analysis = await analyzeLiveTranscript(liveState.fullTranscript, cfg, depth);
+    liveState.analysis = analysis;
+
+    // Build markdown
+    const md = buildLiveMarkdown(liveState.fullTranscript, liveState.translatedTranscript, analysis);
+    liveState.markdown = md;
+
+    // Show results
+    showLiveResults(analysis, md);
+    showToast('🎉 访谈笔记已生成！', 'success');
+
+  } catch (err) {
+    console.error('Report generation error:', err);
+    showToast('❌ 笔记生成失败: ' + err.message, 'error');
+  }
+}
+
+async function analyzeLiveTranscript(transcript, cfg, depth) {
+  const depthInstructions = {
+    quick: '请进行快速摘要，每个类别提供 2-3 条关键内容。',
+    standard: '请进行标准分析，每个类别提供 3-5 条内容，要具体且有洞察性。',
+    deep: '请进行深度分析，每个类别提供 5-7 条内容，要深入挖掘隐性需求和情感根因。',
+  };
+
+  const systemPrompt = `你是一位资深用户体验研究专家，擅长从访谈内容中提炼核心洞察。
+
+${depthInstructions[depth] || depthInstructions.standard}
+
+请分析访谈文本并返回以下 JSON 格式（严格按照此格式，不要有额外内容）：
+{
+  "painPoints": ["痛点1", "痛点2", "痛点3"],
+  "coreNeeds": ["需求1", "需求2", "需求3"],
+  "keyInsights": ["洞察1", "洞察2", "洞察3"],
+  "emotion": {
+    "overall": "正面/负面/中性/复杂",
+    "positive": 30,
+    "negative": 50,
+    "neutral": 20,
+    "summary": "情感倾向简要描述，1-2句话"
+  },
+  "summary": "访谈核心摘要，2-3句话概括"
+}
+
+注意：
+- positive + negative + neutral 的值合计应为 100
+- 每条内容都要具体、可操作，避免模糊表述
+- 痛点要描述问题本质，需求要描述期望状态
+- 洞察要发现隐性规律或反常识的发现`;
+
+  const result = await callLLM(cfg, systemPrompt, `请分析以下用户访谈内容：\n\n${transcript}`, false);
+
+  try {
+    const jsonMatch = result.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('未找到 JSON 内容');
+    const parsed = JSON.parse(jsonMatch[0]);
+    return {
+      painPoints: parsed.painPoints || [],
+      coreNeeds: parsed.coreNeeds || [],
+      keyInsights: parsed.keyInsights || [],
+      emotion: parsed.emotion || { overall: '未知', positive: 33, negative: 33, neutral: 34, summary: '无法判断' },
+      summary: parsed.summary || '',
+    };
+  } catch (e) {
+    throw new Error('分析结果解析失败：' + e.message);
+  }
+}
+
+function buildLiveMarkdown(transcript, translation, analysis) {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit' });
+  const timeStr = now.toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' });
+  const duration = document.getElementById('timerValue').textContent;
+
+  const painList = analysis.painPoints.map((p, i) => `${i + 1}. ${p}`).join('\n');
+  const needList = analysis.coreNeeds.map((n, i) => `${i + 1}. ${n}`).join('\n');
+  const insightList = analysis.keyInsights.map((k, i) => `${i + 1}. ${k}`).join('\n');
+
+  const emotionOverall = analysis.emotion.overall;
+  const emotionEmoji = { '正面': '😊', '负面': '😞', '中性': '😐', '复杂': '🤔' }[emotionOverall] || '💬';
+
+  return `# 📋 实时访谈调研笔记
+
+**访谈类型**：实时转录访谈
+**访谈时长**：${duration}
+**分析时间**：${dateStr} ${timeStr}
+**音频段数**：${liveState.segments.length} 段
+
+---
+
+## 📝 核心摘要
+
+${analysis.summary || '（无摘要）'}
+
+---
+
+## 🌐 原文转写
+
+\`\`\`
+${transcript}
+\`\`\`
+
+---
+
+## 🈶 中文翻译
+
+${translation || '（无翻译）'}
+
+---
+
+## 😣 用户痛点
+
+${painList || '（未识别到痛点）'}
+
+---
+
+## 💡 核心需求
+
+${needList || '（未识别到需求）'}
+
+---
+
+## 🔍 关键洞察
+
+${insightList || '（无关键洞察）'}
+
+---
+
+## 💬 情感倾向分析
+
+- **总体情绪**：${emotionOverall} ${emotionEmoji}
+- **正面情绪**：${analysis.emotion.positive}%
+- **负面情绪**：${analysis.emotion.negative}%
+- **中性情绪**：${analysis.emotion.neutral}%
+- **情感描述**：${analysis.emotion.summary || '无'}
+
+---
+
+*由 智能用研助手 (User Research Copilot) 生成 · ${dateStr} ${timeStr}*
+`;
+}
+
+function showLiveResults(analysis, markdown) {
+  // Analysis
+  document.getElementById('livePainPoints').innerHTML = analysis.painPoints.map(p => `<li>${escHtml(p)}</li>`).join('');
+  document.getElementById('liveCoreNeeds').innerHTML = analysis.coreNeeds.map(n => `<li>${escHtml(n)}</li>`).join('');
+  document.getElementById('liveKeyInsights').innerHTML = analysis.keyInsights.map(k => `<li>${escHtml(k)}</li>`).join('');
+
+  const emotionOverall = analysis.emotion.overall;
+  const emotionEmoji = { '正面': '😊', '负面': '😞', '中性': '😐', '复杂': '🤔' }[emotionOverall] || '💬';
+  document.getElementById('liveEmotionScore').innerHTML = `
+    <div style="font-size:14px; margin-bottom:8px;">
+      <strong>${emotionEmoji} ${emotionOverall}</strong>
+      <span style="color:var(--text-secondary); font-size:12px; margin-left:8px;">${escHtml(analysis.emotion.summary || '')}</span>
+    </div>
+    <div class="emotion-meter">
+      <span class="label">😊 正面</span>
+      <div class="bar-track"><div class="bar-fill positive" style="width:${analysis.emotion.positive}%"></div></div>
+      <span class="val">${analysis.emotion.positive}%</span>
+    </div>
+    <div class="emotion-meter">
+      <span class="label">😞 负面</span>
+      <div class="bar-track"><div class="bar-fill negative" style="width:${analysis.emotion.negative}%"></div></div>
+      <span class="val">${analysis.emotion.negative}%</span>
+    </div>
+    <div class="emotion-meter">
+      <span class="label">😐 中性</span>
+      <div class="bar-track"><div class="bar-fill neutral" style="width:${analysis.emotion.neutral}%"></div></div>
+      <span class="val">${analysis.emotion.neutral}%</span>
+    </div>
+  `;
+
+  // Full transcript
+  document.getElementById('liveFullTranscript').textContent = liveState.fullTranscript;
+
+  // Markdown
+  document.getElementById('liveMarkdownOutput').textContent = markdown;
+
+  // Show section
+  document.getElementById('liveResultsSection').classList.add('visible');
+  switchLiveTab('analysis');
+
+  // Scroll to results
+  setTimeout(() => {
+    document.getElementById('liveResultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+}
+
+function switchLiveTab(name) {
+  const tabs = ['analysis', 'fulltext', 'markdown'];
+  tabs.forEach(t => {
+    document.getElementById('live-tab-' + t).classList.toggle('active', t === name);
+    document.getElementById('live-panel-' + t).classList.toggle('active', t === name);
+  });
+}
+
+function copyLiveMarkdown() {
+  if (!liveState.markdown) {
+    showToast('⚠️ 尚无内容可复制', 'error');
+    return;
+  }
+  navigator.clipboard.writeText(liveState.markdown)
+    .then(() => showToast('📋 已复制到剪贴板', 'success'))
+    .catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = liveState.markdown;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 已复制到剪贴板', 'success');
+    });
+}
+
+function downloadLiveMarkdown() {
+  if (!liveState.markdown) {
+    showToast('⚠️ 尚无内容可下载', 'error');
+    return;
+  }
+  const blob = new Blob([liveState.markdown], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const filename = '访谈笔记_' + new Date().toLocaleDateString('zh-CN') + '.md';
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('⬇️ 文件下载已开始', 'success');
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init() {
+  loadSettings();
+  // Check if API key is configured
+  const hasKey = localStorage.getItem('urc_or-apikey') || localStorage.getItem('urc_sf-apikey');
+  if (!hasKey) {
+    setTimeout(() => {
+      showToast('👋 欢迎！请先配置 API Key 开始使用', 'info');
+    }, 800);
+  }
+  // Keyboard shortcut: Escape to close modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeSettings();
+  });
+})();
+</script>
+</body>
+</html>
